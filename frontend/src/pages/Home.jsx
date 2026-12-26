@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
 import { getThumbnailUrl } from "../utils/youtube.js";
-import { Play, Search, X } from "lucide-react";
+import { Play, Search, Sparkles, X } from "lucide-react";
 import "./Home.css";
 
 export function Home() {
@@ -263,43 +263,41 @@ export function Home() {
             {filteredVideos.length > 0 ? (
               <div className="home-videos-grid">
                 {filteredVideos.map((video) => (
-                  <article key={video._id} className="home-video-card">
-                    <button
-                      type="button"
-                      className="home-video-thumb-btn"
-                      onClick={() => handleVideoSelect(video)}
-                      aria-label={`Estudar aula: ${video.title}`}
-                    >
+                  <article
+                    key={video._id}
+                    className="home-video-card"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => handleVideoSelect(video)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        handleVideoSelect(video);
+                      }
+                    }}
+                    aria-label={`Estudar aula: ${video.title}`}
+                  >
+                    <div className="home-video-thumb-wrap" aria-hidden="true">
                       <img
                         src={getThumbnailUrl(video.url)}
                         alt={video.title}
                         className="home-video-thumb"
                         loading="lazy"
                       />
-                      <span className="home-video-play-overlay" aria-hidden="true">
+                      <span className="home-video-play-overlay">
                         <span className="home-video-play-icon">
                           <Play size={22} fill="currentColor" />
                         </span>
                       </span>
-                    </button>
+                    </div>
+
                     <h3 className="home-video-title">{video.title}</h3>
 
-                    <div className="home-video-actions">
-                      <button
-                        type="button"
-                        className="home-btn-primary"
-                        onClick={() => handleVideoSelect(video)}
-                      >
-                        Estudar Video com Treinador
-                      </button>
-
-                      <button
-                        type="button"
-                        className="home-btn-secondary"
-                        onClick={() => navigate("/favorites")}
-                      >
-                        Videos Favoritados
-                      </button>
+                    <div className="home-video-footer">
+                      <span className="home-video-cta">
+                        <Sparkles size={15} aria-hidden="true" />
+                        Estudar com IA
+                      </span>
                     </div>
                   </article>
                 ))}
