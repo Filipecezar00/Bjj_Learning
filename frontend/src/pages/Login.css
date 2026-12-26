@@ -42,7 +42,6 @@
   align-items: center;
 }
 
-/* Showcase (coluna esquerda) */
 .auth-showcase {
   display: flex;
   flex-direction: column;
@@ -69,6 +68,7 @@
   letter-spacing: 0.06em;
   color: #fff;
   box-shadow: 0 10px 24px rgba(211, 47, 47, 0.25);
+}
 .auth-brand-logo {
   width: 56px;
   height: 56px;
@@ -184,7 +184,6 @@
   line-height: 1.45;
 }
 
-/* Preview visual sutil do produto */
 .auth-preview {
   max-width: 480px;
   border-radius: var(--radius-md);
@@ -495,7 +494,6 @@
   color: var(--text-muted);
 }
 
-/* Responsivo */
 @media (max-width: 920px) {
   .auth-shell {
     padding: 1.5rem 1rem;
@@ -526,5 +524,4 @@
   .auth-card {
     padding: 1.35rem 1.15rem;
   }
-}
 }
