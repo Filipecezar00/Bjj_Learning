@@ -1,48 +1,63 @@
 import "dotenv/config"; 
-import OpenAI from "openai";
 import { AppError } from "../utils/AppError.js";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 
-const EMBEDDING_MODEL = "text-embedding-3-small"; 
+const EMBEDDING_MODEL = "gemini-embedding-001"
+const EMBEDDING_DIMENSIONS = 1536
+
 let client = null;
 
 function getClient(){
-    if(!process.env.OPENAI_API_KEY){
-        throw new AppError("Chave de extensão não localizada",500); 
-    }
-    if(!client){
-        client = new OpenAI({
-            apiKey: process.env.OPENAI_API_KEY
-        })
-    }
-    return client;
+  if(!process.env.GEMINI_API_KEY){
+        throw new AppError("Chave de API não localizada",500);
+   }
+   if(!client){
+    client = new GoogleGenerativeAI(process.env.GEMINI_API_KEY)
+   }
+   return client;
 }
+
+async function embedGemini(texts){
+    const input = Array.isArray(texts) ? texts : [texts];
+    const genAI = getClient(); 
+    const model = genAI.getGenerativeModel({
+    model:EMBEDDING_MODEL,
+    });
+
+    const vectors = []; 
+    try{
+        for(const text of texts){
+        const res = await model.embedContent({
+            content:{role:"user",parts:[{text}]},
+            outputDimensionality:EMBEDDING_DIMENSIONS
+        });
+        vectors.push(res.embedding.values);
+    }
+    }catch(error){
+        console.error("Erro ao gerar embedding",error.message);
+        throw new AppError("Erro ao gerar embedding",503);
+    }
+
+
+    return {
+        vectors,
+        model:EMBEDDING_MODEL,
+        usage:{promptTokens:0,totalTokens:0}
+    };
+}
+
 
 export async function embedText(text){
 if(typeof text !== "string" || !text.trim()){
 throw new AppError("Texto inválido",400); 
 }
 
-const openai = getClient(); 
+const {vectors,model,usage} = await embedGemini([text.trim()]);
 
-try{
-const response = await openai.embeddings.create({
-model:EMBEDDING_MODEL,
-input:[text.trim()],
-});
-
-const vector = response.data[0].embedding;
-
-return{
-    vector,
-    model:response.model,
-    usage:{
-        promptTokens: response.usage.prompt_tokens,
-        totalTokens: response.usage.total_tokens,
-    },
-};
-}catch(error){  
- console.log("Erro ao gerar embedding: ",error.message); 
- throw new AppError("Não foi possível gerar o embedding",503);
+return {
+    vector:vectors[0],
+    model,
+    usage,
 }
 }
 
@@ -66,25 +81,15 @@ if(!Number.isInteger(batchSize) || batchSize <= 0){
     throw new AppError("Batch size inválido",400); 
 }
 
-const openai = getClient(); 
 
 const allVectors = [];
 let totalPrompt = 0;
 let totalTotal = 0; 
 
-try{
     for(let i = 0; i<texts.length; i+=batchSize){
         const batch = texts.slice(i,i+batchSize).map(text=>text.trim());
-        const response = await openai.embeddings.create({
-            model:EMBEDDING_MODEL,
-            input:batch
-        });
-        const orderedData = [...response.data].sort(
-            (a,b)=>a.index - b.index
-        );
-        const vectors = orderedData.map(item=>item.embedding); 
-
-        allVectors.push(...vectors); 
+        const response = await embedGemini(batch);
+        allVectors.push(...response.vectors); 
         totalPrompt += response.usage?.prompt_tokens ?? 0;
         totalTotal += response.usage?.total_tokens ?? 0;
     }
@@ -97,9 +102,4 @@ try{
             totalTokens:totalTotal
         }
     };
-}catch(error){
-console.error("Erro ao gerar embeddings em lote:",error.message); 
-throw new AppError("Não foi possível processar os embeddings", 
-    503
-)}
 }
