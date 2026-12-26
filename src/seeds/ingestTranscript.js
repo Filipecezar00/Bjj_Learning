@@ -5,7 +5,7 @@ import Video from "../models/Videos.js";
 import { fetchTranscript } from "../services/transcript.service.js";
 import {chunkTranscript} from "../utils/chunker.js"
 import { embedBatch } from "../services/embedding.service.js"
-import VideoChunckSchema from "../models/VideoChunk.js"
+import VideoChunkSchema from "../models/VideoChunk.js"
 
 const regex = /^[0-9a-fA-F]{24}$/
 
@@ -53,10 +53,10 @@ startTime:chunk.startTime,
 endTime:chunk.endTime,
 embedding:vectors[i],
 source:"youtube_transcript"
-}));
+}));db.videochunks.countDocuments({ videoId: ObjectId("69c3e0ed50420d9534dc8abf") })
 
-await VideoChunckSchema.deleteMany({videoId})
-await VideoChunckSchema.insertMany(docs)
+await VideoChunkSchema.deleteMany({videoId})
+await VideoChunkSchema.insertMany(docs)
 
 return {
     "event":"ingest_transcript",
