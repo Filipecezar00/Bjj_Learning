@@ -47,6 +47,7 @@ export function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedVideo, setSelectedVideo] = useState(null);
   const [videos, setVideos] = useState([]);
+  const [videosLoading, setVideosLoading] = useState(true);
   const [Categories, setCategories] = useState([]);
 
   const [chatHistory, setChatHistory] = useState([]);
@@ -86,6 +87,8 @@ export function Home() {
       } catch (error) {
         console.error("Erro ao carregar videos/categories:", error);
         toast.error("Não foi possivel carregar os videos.");
+      } finally {
+        setVideosLoading(false);
       }
     }
     fetchVideosAndCategories();
@@ -169,7 +172,7 @@ export function Home() {
     <Layout>
       {recentVideos.length > 0 && (
         <section className="home-recent-section">
-          <h2 className="home-section-title">Continuar Treinando...</h2>
+          <h2 className="home-section-title">Continuar estudando</h2>
           <div className="home-recent-track">
             {recentVideos.map((video) => (
               <div
@@ -193,23 +196,17 @@ export function Home() {
       <section className="home-main-panel">
         <header className="home-header">
           <div className="home-heading">
-            <p className="home-eyebrow">Sua jornada no Jiu-Jitsu</p>
-            <h1 className="home-title">BJJ Learning</h1>
+            <p className="home-eyebrow">Biblioteca de técnicas</p>
+            <h1 className="home-title">
+              {user?.name
+                ? `Bom treino, ${user.name.split(" ")[0]}`
+                : "Escolha sua próxima técnica"}
+            </h1>
             <p className="home-tagline">
-              Estude técnicas. Evolua no tatame.
+              Filtre por posição ou nível e tire dúvidas direto com o treinador
+              de IA.
             </p>
           </div>
-          <nav>
-            {user?.role === "admin" && (
-              <button
-                type="button"
-                className="home-admin-btn"
-                onClick={() => navigate("/admin")}
-              >
-                Painel Admin
-              </button>
-            )}
-          </nav>
         </header>
 
         <section
@@ -282,12 +279,36 @@ export function Home() {
                   : "Todas as técnicas"}
               </h2>
               <span className="home-results-count" aria-live="polite">
-                {filteredVideos.length}{" "}
-                {filteredVideos.length === 1 ? "vídeo" : "vídeos"}
+                {videosLoading
+                  ? "Carregando..."
+                  : `${filteredVideos.length} ${filteredVideos.length === 1 ? "vídeo" : "vídeos"}`}
               </span>
             </div>
 
-            {filteredVideos.length > 0 ? (
+            {videosLoading ? (
+              <div
+                className="home-videos-grid"
+                aria-busy="true"
+                aria-label="Carregando aulas"
+              >
+                {Array.from({ length: 6 }).map((_, index) => (
+                  <div
+                    key={index}
+                    className="home-skeleton-card"
+                    aria-hidden="true"
+                  >
+                    <div className="home-skeleton home-skeleton-thumb" />
+                    <div className="home-skeleton-meta">
+                      <div className="home-skeleton home-skeleton-badge" />
+                      <div className="home-skeleton home-skeleton-badge is-short" />
+                    </div>
+                    <div className="home-skeleton home-skeleton-title" />
+                    <div className="home-skeleton home-skeleton-title is-short" />
+                    <div className="home-skeleton home-skeleton-footer" />
+                  </div>
+                ))}
+              </div>
+            ) : filteredVideos.length > 0 ? (
               <div className="home-videos-grid">
                 {filteredVideos.map((video) => (
                   <article
