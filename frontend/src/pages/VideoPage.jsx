@@ -1,10 +1,43 @@
 import { useEffect, useRef, useState } from "react";
 import ChatMessage from "../components/ChatMessage";
-import { ArrowLeft, Heart } from "lucide-react";
+import { ArrowLeft, Heart, Loader2, Send, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
 import { getEmbedUrl } from "../../src/utils/youtube.js";
 import "./VideoPage.css";
+
+const QUICK_PROMPTS = [
+  "Qual o erro mais comum nessa posição?",
+  "Resumo passo a passo da técnica",
+  "Como defender ou neutralizar esse movimento?",
+];
+
+function getLevelClass(level = "") {
+  const normalized = level.toLocaleLowerCase("pt-BR");
+  if (
+    normalized.includes("iniciante") ||
+    normalized.includes("básico") ||
+    normalized.includes("basico") ||
+    normalized.includes("beginner")
+  ) {
+    return "is-beginner";
+  }
+  if (
+    normalized.includes("intermediário") ||
+    normalized.includes("intermediario") ||
+    normalized.includes("intermediate")
+  ) {
+    return "is-intermediate";
+  }
+  if (
+    normalized.includes("avançado") ||
+    normalized.includes("avancado") ||
+    normalized.includes("advanced")
+  ) {
+    return "is-advanced";
+  }
+  return "is-default";
+}
 
 export default function VideoPage({
   video,
@@ -86,7 +119,7 @@ export default function VideoPage({
       <div className="video-page-topbar">
         <button type="button" className="video-back-btn" onClick={onBack}>
           <ArrowLeft size={18} />
-          Voltar para as Categorias
+          Voltar para a biblioteca
         </button>
 
         <button
@@ -115,7 +148,11 @@ export default function VideoPage({
               </span>
             )}
             {video.level && (
-              <span className="video-badge">Nível: {video.level}</span>
+              <span
+                className={`video-badge video-badge-level ${getLevelClass(video.level)}`}
+              >
+                {video.level}
+              </span>
             )}
           </div>
         )}
@@ -154,35 +191,56 @@ export default function VideoPage({
 
         <aside className="video-chat-panel">
           <div className="video-chat-header">
-            <h3>Chat Bot Treinador</h3>
-            <span>Tire dúvidas técnicas sobre esta posição</span>
+            <div className="video-chat-title-row">
+              <div className="video-chat-title">
+                <Sparkles size={16} aria-hidden="true" />
+                <h3>Treinador IA</h3>
+              </div>
+              <span className="video-chat-context-badge">
+                Baseado na aula
+              </span>
+            </div>
+            <span className="video-chat-subtitle">
+              Tire dúvidas técnicas sobre esta posição
+            </span>
           </div>
 
           <div className="video-chat-messages">
             {(!chatHistory || chatHistory.length === 0) && !loading && (
-              <p className="video-chat-empty">
-                Envie sua dúvida abaixo para conversar com o treinador sobre
-                esta técnica.
-              </p>
+              <div className="video-chat-empty">
+                <p>Pergunte qualquer detalhe da técnica ou escolha um atalho:</p>
+                <div className="video-quick-prompts">
+                  {QUICK_PROMPTS.map((prompt) => (
+                    <button
+                      key={prompt}
+                      type="button"
+                      className="video-quick-prompt-btn"
+                      onClick={() => setQuestion(prompt)}
+                    >
+                      {prompt}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
 
             {chatHistory &&
               chatHistory.map((msg, index) => (
-                <div key={msg._id || index}>
-                  <ChatMessage
-                    type={msg.role === "user" ? "user" : "bot"}
-                    text={
-                      msg.content ||
-                      `Erro: Sem conteúdo. Categoria: ${msg.category}`
-                    }
-                  />
-                </div>
+                <ChatMessage
+                  key={msg._id || index}
+                  type={msg.role === "user" ? "user" : "bot"}
+                  text={
+                    msg.content ||
+                    `Erro: Sem conteúdo. Categoria: ${msg.category}`
+                  }
+                />
               ))}
 
             {loading && (
-              <p className="video-chat-status">
-                Treinador preparando resposta...
-              </p>
+              <div className="video-chat-status">
+                <Loader2 size={15} className="video-spinner" aria-hidden="true" />
+                <span>Analisando a aula e preparando resposta...</span>
+              </div>
             )}
 
             {error && <p className="video-chat-error">{error}</p>}
@@ -202,13 +260,28 @@ export default function VideoPage({
               }}
               placeholder="Digite sua dúvida sobre a posição..."
             />
-            <button
-              type="submit"
-              className="video-chat-submit"
-              disabled={loading || !question.trim()}
-            >
-              {loading ? "Pensando..." : "Perguntar"}
-            </button>
+            <div className="video-chat-actions">
+              <span className="video-chat-hint">
+                Enter envia • Shift+Enter quebra linha
+              </span>
+              <button
+                type="submit"
+                className="video-chat-submit"
+                disabled={loading || !question.trim()}
+              >
+                {loading ? (
+                  <>
+                    <Loader2 size={16} className="video-spinner" aria-hidden="true" />
+                    Pensando...
+                  </>
+                ) : (
+                  <>
+                    <Send size={15} aria-hidden="true" />
+                    Perguntar
+                  </>
+                )}
+              </button>
+            </div>
           </form>
         </aside>
       </div>
