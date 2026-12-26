@@ -6,8 +6,35 @@ import { useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
 import { getThumbnailUrl } from "../utils/youtube.js";
-import { Play, Search, Sparkles, X } from "lucide-react";
+import { ArrowRight, Play, Search, Sparkles, X } from "lucide-react";
 import "./Home.css";
+
+function getLevelClass(level = "") {
+  const normalized = level.toLocaleLowerCase("pt-BR");
+  if (
+    normalized.includes("iniciante") ||
+    normalized.includes("básico") ||
+    normalized.includes("basico") ||
+    normalized.includes("beginner")
+  ) {
+    return "is-beginner";
+  }
+  if (
+    normalized.includes("intermediário") ||
+    normalized.includes("intermediario") ||
+    normalized.includes("intermediate")
+  ) {
+    return "is-intermediate";
+  }
+  if (
+    normalized.includes("avançado") ||
+    normalized.includes("avancado") ||
+    normalized.includes("advanced")
+  ) {
+    return "is-advanced";
+  }
+  return "is-default";
+}
 
 export function Home() {
   const navigate = useNavigate();
@@ -291,6 +318,21 @@ export function Home() {
                       </span>
                     </div>
 
+                    <div className="home-video-meta">
+                      {video.category && (
+                        <span className="home-badge home-badge-category">
+                          {video.category}
+                        </span>
+                      )}
+                      {video.level && (
+                        <span
+                          className={`home-badge home-badge-level ${getLevelClass(video.level)}`}
+                        >
+                          {video.level}
+                        </span>
+                      )}
+                    </div>
+
                     <h3 className="home-video-title">{video.title}</h3>
 
                     <div className="home-video-footer">
@@ -298,6 +340,11 @@ export function Home() {
                         <Sparkles size={15} aria-hidden="true" />
                         Estudar com IA
                       </span>
+                      <ArrowRight
+                        size={16}
+                        className="home-video-cta-arrow"
+                        aria-hidden="true"
+                      />
                     </div>
                   </article>
                 ))}
