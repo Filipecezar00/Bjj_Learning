@@ -1,0 +1,60 @@
+import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
+
+const embedTextMock = jest.fn();
+
+await jest.unstable_mockModule("../src/services/embedding.service.js", () => ({
+  embedText: embedTextMock,
+}));
+
+const { default: VideoChunk } = await import("../src/models/VideoChunk.js");
+const { retrieveRelevantChunks } = await import(
+  "../src/services/retrieval.service.js"
+);
+
+const fakeVector = Array.from({ length: 1536 }, () => 0.01);
+
+let aggregateSpy;
+
+beforeEach(() => {
+  embedTextMock.mockReset();
+  embedTextMock.mockResolvedValue({ vector: fakeVector });
+
+  aggregateSpy = jest.spyOn(VideoChunk, "aggregate").mockResolvedValue([]);
+
+  process.env.VECTOR_INDEX_NAME = "videochunks_vector_index";
+});
+
+afterEach(() => {
+  aggregateSpy.mockRestore();
+});
+
+
+describe("retrieveRelevantChunks - validação do queryText",()=>{
+   it("lança AppError 400 quando queryText está vazio", async ()=>{
+       const promise = retrieveRelevantChunks({queryText:" "}); 
+
+       await expect(promise).rejects.toMatchObject({statusCode:400})
+       expect(embedTextMock).not.toHaveBeenCalled();
+       expect(aggregateSpy).not.toHaveBeenCalled();
+    })
+    it("lança AppError 400 quando queryText é string vazia",async ()=>{
+       const promise = retrieveRelevantChunks({queryText:""}); 
+
+       await expect(promise).rejects.toMatchObject({statusCode:400});
+       expect(embedTextMock).not.toHaveBeenCalled();
+       expect(aggregateSpy).not.toHaveBeenCalled();
+    });
+    it.each([
+        ["null",null],
+        ["undefined",undefined],
+        ["número",123],
+        ["objeto",{}],
+        ["array",[]],
+    ])("lança AppError 400 quando queryText é %s",async(_label,input)=>{
+        const promise = retrieveRelevantChunks({queryText:input}); 
+        await expect(promise).rejects.toMatchObject({statusCode:400});
+
+        expect(embedTextMock).not.toHaveBeenCalled();
+        expect(aggregateSpy).not.toHaveBeenCalled(); 
+    })
+});
