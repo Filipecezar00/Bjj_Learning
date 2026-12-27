@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ChatMessage from "../components/ChatMessage";
-import { ArrowLeft, Heart, Loader2, Send, Sparkles } from "lucide-react";
+import { ArrowLeft, Heart, Loader2, Sparkles } from "lucide-react";
 import toast from "react-hot-toast";
 import api from "../services/api";
 import { getEmbedUrl } from "../../src/utils/youtube.js";
@@ -276,7 +276,6 @@ export default function VideoPage({
                   </>
                 ) : (
                   <>
-                    <Send size={15} aria-hidden="true" />
                     Perguntar
                   </>
                 )}
