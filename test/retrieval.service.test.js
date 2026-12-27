@@ -58,3 +58,29 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
         expect(aggregateSpy).not.toHaveBeenCalled(); 
     })
 });
+   describe("retrieveRelevantChunks - validação do topK",()=>{
+        it.each([
+            ["zero",0],
+            ["negativo",-1],
+            ["decimal",1.5],
+            ["NaN",NaN],
+            ["Infinity",Infinity],
+            ["string numérica","5"],
+            ["string comum","abc"],
+            ["null",null],
+            ["boolean",true],
+            ["objeto",{}],
+            ["array",[]]
+        ])("lança AppError 400 quando topK é %s",async(_label,topKInvalido)=>{
+            const promise = retrieveRelevantChunks({
+                queryText:"como escapar da guarda fechada?",
+                topK:topKInvalido,
+            });
+            await expect(promise).rejects.toMatchObject({
+                statusCode:400,
+                message:"topK inválido"
+            });
+            expect(embedTextMock).not.toHaveBeenCalled();
+            expect(aggregateSpy).not.toHaveBeenCalled();
+        });
+    });
