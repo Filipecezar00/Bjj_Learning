@@ -1,6 +1,6 @@
 import "dotenv/config"
 import {AppError} from "../utils/AppError.js"
-import {embedText} from "../services/embedding.service.js"
+import {embedText} from "./embedding.service.js"
 import VideoChunk from "../models/VideoChunk.js"
 import { Types } from "mongoose"
 
@@ -16,9 +16,12 @@ if(!Number.isInteger(topK) || topK <= 0){
     throw new AppError("topK inválido",400);
 }
 
-if(videoId && OBJECT_ID_REGEX.test(videoId) === false){
+if(videoId !== undefined && videoId !==null && videoId !== ""){
+if(typeof videoId !== "string"|| !OBJECT_ID_REGEX.test(videoId)){
     throw new AppError("videoId inválido",400);
 }
+}
+
 
 const indexName = process.env.VECTOR_INDEX_NAME?.trim();
 if(!indexName){
@@ -26,12 +29,15 @@ throw new AppError("Índice vetorial não configurado",500);
 }
 
 const {vector} = await embedText(queryText.trim()); 
+if(!Array.isArray(vector) || vector.length !==1536){
+    throw new AppError("Vetor de consulta com dimensão inválida",500)
+}
 const startedAt = Date.now()
 
 const pipeline = [
     {
         $vectorSearch:{
-            index:process.env.VECTOR_INDEX_NAME,
+            index:indexName,
             path:"embedding",
             queryVector:vector,
             numCandidates:topK * 10,
@@ -64,6 +70,7 @@ try{
     }));
     return resultado
 }catch(error){
+    if(error instanceof AppError) throw error;
     console.error("Erro ao realizar busca vetorial:",error);
     throw new AppError("Busca vetorial indisponível no momento",503);
 }
