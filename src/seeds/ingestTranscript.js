@@ -53,7 +53,7 @@ startTime:chunk.startTime,
 endTime:chunk.endTime,
 embedding:vectors[i],
 source:"youtube_transcript"
-}));db.videochunks.countDocuments({ videoId: ObjectId("69c3e0ed50420d9534dc8abf") })
+}));embedBatch.videochunks.countDocuments({ videoId: ObjectId("69c3e0ed50420d9534dc8abf") })
 
 await VideoChunkSchema.deleteMany({videoId})
 await VideoChunkSchema.insertMany(docs)
