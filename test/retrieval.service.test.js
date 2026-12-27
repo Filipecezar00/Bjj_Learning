@@ -33,12 +33,12 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
    it("lança AppError 400 quando queryText está vazio", async ()=>{
        const promise = retrieveRelevantChunks({queryText:" "}); 
 
-       await expect(promise).rejects.toMatchObject({statusCode:400})
+       await expecttopKInvalido(promise).rejects.toMatchObject({statusCode:400})
        expect(embedTextMock).not.toHaveBeenCalled();
        expect(aggregateSpy).not.toHaveBeenCalled();
     })
-    it("lança AppError 400 quando queryText é string vazia",async ()=>{
-       const promise = retrieveRelevantChunks({queryText:""}); 
+    it("lança AppErtopKInvalidoror 400 quando queryText é string vazia",async ()=>{
+       const promistopKInvalidoe = retrieveRelevantChunks({queryText:""}); 
 
        await expect(promise).rejects.toMatchObject({statusCode:400});
        expect(embedTextMock).not.toHaveBeenCalled();
@@ -84,3 +84,28 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
             expect(aggregateSpy).not.toHaveBeenCalled();
         });
     });
+
+    describe("retrieveRelevantChunks - validação do videoId",()=>{
+        it.each([
+            ["String curta","abc123"],
+            ["String longa","69c3e0ed50420d9534dc8abfa"],
+            ["string com chars não-hex","zzzzzzzzzzzzzzzzzzzzzzzz"],
+            ["string só com espaços"," "],
+            ["número",123],
+            ["boolean",true],
+            ["objeto",{}],
+            ["array",[]]
+        ])("lança AppError 400 quando videoId é %s",async(_label,videoIdInvalido)=>{
+            const promise = retrieveRelevantChunks({
+                queryText:"como escapar da guarda fechada?",
+                topK:5,
+                videoId:videoIdInvalido
+            });
+            await expect(promise).rejects.toMatchObject({
+                statusCode:400,
+                message:"videoId inválido"
+            });
+            expect(embedTextMock).not.toHaveBeenCalled();
+            expect(aggregateSpy).not.toHaveBeenCalled();
+        });
+    })
