@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useParams, useNavigate,Link } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ArrowLeft, Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
+import toast from "react-hot-toast";
 import api from "../services/api";
-import toast from "react-hot-toast"
-import { Eye, EyeOff } from "lucide-react";
+import "./Login.css";
 
 export default function ResetPassword() {
   const { token } = useParams();
@@ -10,7 +11,7 @@ export default function ResetPassword() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [error, setError] = useState("");
-  const [loading,setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   const isPasswordStrong = password.length >= 6;
@@ -22,166 +23,169 @@ export default function ResetPassword() {
     setError("");
 
     if (!isPasswordStrong) return setError("Senha muito curta.");
-    if (!doPasswordsMatch) return setError("As Senhas não coincidem.");
+    if (!doPasswordsMatch) return setError("As senhas não coincidem.");
 
     setLoading(true);
 
     try {
       await api.post(`/auth/reset-password/${token}`, { password });
       toast.success("Senha alterada com sucesso! Faça login agora.");
-      navigate("/login",{replace:true});
+      navigate("/login", { replace: true });
     } catch (error) {
-      const mensagem = error.response?.data.error || error.response?.data?.message || "Link expirado ou inválido."
+      const mensagem =
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Link expirado ou inválido.";
       setError(mensagem);
       toast.error(mensagem);
-    } finally{
+    } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div
-      className="auth-container"
-      style={{
-        minHeight: "80vh",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <form
-        onSubmit={handleSubmit}
-        style={{
-          width: "100%",
-          maxWidth: "400px",
-          padding: "2rem",
-          borderRadius: "8px",
-          boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
-          border: "5px solid #ccc",
-        }}
-      >
-        <h2 style={{ textAlign: "center", marginBottom: "1.5rem" }}>
-          Redefinir Senha
-        </h2>
-        <div style={{marginBottom: "1rem" }}>
-          <label style={{ fontSize: "12px", fontWeight: "bold",display:"block" }}>
-            Nova Senha
-          </label>
-          <div style={{ position: "relative" }}>
-            <input
-              id="new-password"
-              type={showPassword ? "text" : "password"}
-              value={password}
-              onChange={(e) => {
-              setPassword(e.target.value)
-              if(error) setError("")
-              }}
-              required
-              style={{
-                width: "100%",
-                boxSizing:"border-box",
-                padding: "12px",
-                paddingRight: "45px",
-                borderRadius: "4px",
-                border: `1px solid ${isPasswordStrong ? "#4CAF50" : "#ccc"}`,
-                outline: "none",
-              }}
+    <div className="auth-shell">
+      <div className="auth-bg-grid" aria-hidden="true" />
+
+      <main className="auth-panel">
+        <div className="auth-card">
+          <div className="auth-brand">
+            <img
+              src="/bjj_learning_favicon.png"
+              alt="Logo BJJ Learning"
+              className="auth-brand-logo"
             />
-            <button
-              type="button"
-              aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-              onClick={() => setShowPassword(!showPassword)}
-              style={{
-                position: "absolute",
-                right: "12px",
-                top: "50%",
-                transform: "translateY(-50%)",
-                background: "none",
-                border: "none",
-                cursor: "pointer",
-              }}
-            >
-              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
+            <div className="auth-brand-text">
+              <span className="auth-brand-name">BJJ Learning</span>
+              <span className="auth-brand-tagline">
+                Segurança da sua conta
+              </span>
+            </div>
           </div>
 
-          {password && (
-            <span
-              style={{
-                fontSize: "11px",
-                color: isPasswordStrong ? "#4CAF50" : "#d32f2f",
-              }}
-            >
-              {isPasswordStrong ? "Senha válida" : "Mínimo de 6 caracteres"}
-            </span>
-          )}
-        </div>
-        <div style={{ marginBottom: "1.5rem" }}>
-          <label style={{ fontSize: "12px", fontWeight: "bold",display:"block" }} htmlFor="confirm-password">
-            Confirmar Senha
-          </label>
-            <input
-              id="confirm-password"
-              type={showPassword ? "text" : "password"}
-              value={confirmPassword}
-              onChange={(e) =>{
-              setConfirmPassword(e.target.value)
-              if(error) setError("");
-              }}
-              required
-              style={{
-                width: "100%",
-                boxSizing:"border-box",
-                padding: "12px",
-                borderRadius: "4px",
-                border: `1px solid ${doPasswordsMatch ? "#4CAF50" : "#CCC"}`,
-                outline: "none",
-              }}
-            />
-            {confirmPassword && !doPasswordsMatch && (
-              <span style={{ fontSize: "11px", color: "#d32f2f" }}>
-                As Senhas não coincidem
-              </span>
-            )}
-        </div>
-        {error && (
-          <p
-            style={{
-              color: "white",
-              background: "#d32f2f",
-              padding: "10px",
-              borderRadius: "4px",
-              fontSize: "14px",
-              textAlign: "center",
-            }}
-          >
-            {error}
-          </p>
-        )}
+          <header className="auth-card-header">
+            <h2>Redefinir senha</h2>
+            <p>Escolha uma nova senha com pelo menos 6 caracteres.</p>
+          </header>
 
-        <button
-          type="submit"
-          disabled={!isPasswordStrong || !doPasswordsMatch || loading}
-          style={{
-            width: "100%",
-            padding: "14px",
-            border: "none",
-            borderRadius: "4px",
-            cursor: !isPasswordStrong || !doPasswordsMatch || loading ?
-            "not-allowed" : "pointer",
-            fontWeight: "bold",
-            transition: "0.3s",
-            opacity:!isPasswordStrong || !doPasswordsMatch || loading ? 0.6:1,
-          }}
-        >
-          {loading ? "Atualizando...":"Atualizar Senha"}
-        </button>
-        <div style={{textAlign:"center",marginTop:"1rem"}}>
-            <Link to="/login" style={{fontSize:"12px",color:"#ccc"}}>
-              Voltar para o login
-            </Link>
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
+            </p>
+          )}
+
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div className="auth-field">
+              <label htmlFor="new-password">Nova senha</label>
+              <div className="auth-password-wrap">
+                <input
+                  id="new-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Mínimo de 6 caracteres"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (error) setError("");
+                  }}
+                  className={
+                    password
+                      ? isPasswordStrong
+                        ? "is-valid"
+                        : "is-invalid"
+                      : ""
+                  }
+                  autoComplete="new-password"
+                  required
+                />
+                <button
+                  type="button"
+                  className="auth-password-toggle"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                </button>
+              </div>
+              {password && (
+                <span
+                  className={`auth-field-hint ${
+                    isPasswordStrong ? "is-valid" : "is-invalid"
+                  }`}
+                >
+                  {isPasswordStrong
+                    ? "Senha válida"
+                    : "Mínimo de 6 caracteres"}
+                </span>
+              )}
+            </div>
+
+            <div className="auth-field">
+              <label htmlFor="confirm-password">Confirmar nova senha</label>
+              <input
+                id="confirm-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Repita a nova senha"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  if (error) setError("");
+                }}
+                className={
+                  confirmPassword
+                    ? doPasswordsMatch
+                      ? "is-valid"
+                      : "is-invalid"
+                    : ""
+                }
+                autoComplete="new-password"
+                required
+              />
+              {confirmPassword && !doPasswordsMatch && (
+                <span className="auth-field-hint is-invalid">
+                  As senhas não coincidem
+                </span>
+              )}
+            </div>
+
+            <button
+              type="submit"
+              className="auth-submit"
+              disabled={!isPasswordStrong || !doPasswordsMatch || loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 size={18} className="auth-spinner" />
+                  Atualizando...
+                </>
+              ) : (
+                "Atualizar senha"
+              )}
+            </button>
+          </form>
+
+          <footer className="auth-card-footer">
+            <p className="auth-switch-hint">
+              <Link
+                to="/login"
+                className="auth-forgot-link"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
+                }}
+              >
+                <ArrowLeft size={15} />
+                Voltar para o login
+              </Link>
+            </p>
+
+            <div className="auth-trust">
+              <ShieldCheck size={14} />
+              <span>Sua senha é armazenada de forma criptografada.</span>
+            </div>
+          </footer>
         </div>
-      </form>
+      </main>
     </div>
   );
 }
