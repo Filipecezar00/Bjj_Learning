@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, it, jest,describe } from "@jest/globals";
+import { Types } from "mongoose";
 
 const embedTextMock = jest.fn();
 
@@ -160,4 +161,86 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
             expect(aggregateSpy).not.toHaveBeenCalled();
         })
     })
-    
+describe("retrieveRelevantChunks - construção do pipeline",()=>{
+    it("monta pipeline sem filter quando videoId não é informado e usa topK padrão",async()=>{
+        const fakeResult = [{text:"trecho",score:0.9,videoId:"69c3e0ed50420d9534dc8abf"}]
+        aggregateSpy.mockResolvedValueOnce(fakeResult);
+
+        const resultado = await retrieveRelevantChunks({
+            queryText:" como escapar da guarda fechada? "
+        })
+
+        expect(resultado).toEqual(fakeResult);
+
+        expect(embedTextMock).toHaveBeenCalledTimes(1)
+        expect(embedTextMock).toHaveBeenCalledWith("como escapar da guarda fechada?")
+        expect(aggregateSpy).toHaveBeenCalledTimes(1)
+
+        const [pipeline] = aggregateSpy.mock.calls[0]
+        const vectorSearch = pipeline[0].$vectorSearch
+
+        expect(vectorSearch.index).toBe("videochunks_vector_index")
+        expect(vectorSearch.path).toBe("embedding")
+        expect(vectorSearch.queryVector).toEqual(fakeVector)
+        expect(vectorSearch.limit).toBe(5)
+        expect(vectorSearch.numCandidates).toBe(50)
+        expect(vectorSearch.filter).toBeUndefined()
+
+        expect(pipeline[1].$project).toMatchObject({
+            _id:0,
+            score:{$meta: "vectorSearchScore"},
+        })
+        expect(pipeline[1].$project).not.toHaveProperty("embedding")
+    })
+
+    it("monta filter com ObjectId quando videoId é informado e respeita topK custom",async()=>{
+        const validVideoId = "69c3e0ed50420d9534dc8abf";
+
+        await retrieveRelevantChunks({
+            queryText:"guarda fechada",
+            videoId: validVideoId,
+            topK: 3
+        })
+
+        const [pipeline] = aggregateSpy.mock.calls[0]
+        const vectorSearch = pipeline[0].$vectorSearch
+
+        expect(vectorSearch.limit).toBe(3)
+        expect(vectorSearch.numCandidates).toBe(30)
+        expect(vectorSearch.filter).toBeDefined()
+        expect(vectorSearch.filter.videoId).toBeInstanceOf(Types.ObjectId)
+        expect(String(vectorSearch.filter.videoId)).toBe(validVideoId)
+
+    })
+})
+
+describe("retrieveRelevantChunks - tratamento de erro na busca vetorial",()=>{
+    it("converte erro do aggregate em AppError 503",async()=>{
+        aggregateSpy.mockRejectedValueOnce(new Error("Atlas vector search failed"))
+
+        const promise = retrieveRelevantChunks({queryText:"guarda fechada",topK:5});
+
+        await expect(promise).rejects.toMatchObject({
+            statusCode:503,
+            message:"Busca vetorial indisponível no momento",
+        })
+
+        expect(embedTextMock).toHaveBeenCalledTimes(1)
+        expect(aggregateSpy).toHaveBeenCalledTimes(1)
+    });
+})
+
+describe("retrieveRelevantChunks - resultado vazio",()=>{
+it("retorna array vazio sem lançar erro quando nenhum chunk é encontrado",async()=>{
+    aggregateSpy.mockResolvedValueOnce([])
+
+    const resultado = await retrieveRelevantChunks({
+        queryText:"técnica que não existe no acervo",
+        topK:5,
+    })
+    expect(Array.isArray(resultado)).toBe(true)
+    expect(resultado).toEqual([])
+    expect(embedTextMock).toHaveBeenCalledTimes(1)
+    expect(aggregateSpy).toHaveBeenCalledTimes(1)
+})
+})
