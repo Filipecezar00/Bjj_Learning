@@ -38,7 +38,7 @@ export function buildRagBlock(retrievedDocs){
        linhas.push(`[${i+1}] (${start}-${end}) ${doc.text.trim()}`);
     })
     linhas.push("")
-    linhas.push("--- FIM DOS TECHOS ---")
+    linhas.push("--- FIM DOS TRECHOS ---")
     return linhas.join("\n");
 }
 
