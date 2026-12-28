@@ -6,6 +6,7 @@ import { fetchTranscript } from "../services/transcript.service.js";
 import {chunkTranscript} from "../utils/chunker.js"
 import { embedBatch } from "../services/embedding.service.js"
 import VideoChunkSchema from "../models/VideoChunk.js"
+import { ObjectId } from "mongodb";
 
 const regex = /^[0-9a-fA-F]{24}$/
 
