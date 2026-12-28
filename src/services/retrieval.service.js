@@ -42,7 +42,11 @@ const pipeline = [
             queryVector:vector,
             numCandidates:topK * 10,
             limit:topK,
-            filter:videoId ? {videoId: new Types.ObjectId(videoId)}:undefined
+            ...(videoId && {
+                filter:{
+                    videoId:new Types.ObjectId(videoId)
+                }
+            })
         }
     },
     {
