@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, jest } from "@jest/globals";
+import { afterEach, beforeEach, expect, it, jest,describe } from "@jest/globals";
 
 const embedTextMock = jest.fn();
 
@@ -33,12 +33,12 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
    it("lança AppError 400 quando queryText está vazio", async ()=>{
        const promise = retrieveRelevantChunks({queryText:" "}); 
 
-       await expecttopKInvalido(promise).rejects.toMatchObject({statusCode:400})
+       await expect(promise).rejects.toMatchObject({statusCode:400})
        expect(embedTextMock).not.toHaveBeenCalled();
        expect(aggregateSpy).not.toHaveBeenCalled();
     })
     it("lança AppErtopKInvalidoror 400 quando queryText é string vazia",async ()=>{
-       const promistopKInvalidoe = retrieveRelevantChunks({queryText:""}); 
+       const promise = retrieveRelevantChunks({queryText:""}); 
 
        await expect(promise).rejects.toMatchObject({statusCode:400});
        expect(embedTextMock).not.toHaveBeenCalled();
@@ -109,3 +109,55 @@ describe("retrieveRelevantChunks - validação do queryText",()=>{
             expect(aggregateSpy).not.toHaveBeenCalled();
         });
     })
+
+    describe("retrieveRelevantChunks - validação do VECTOR_INDEX_NAME",()=>{
+
+        it("lança AppError 500 quando VECTOR_INDEX_NAME não está definido",async()=>{
+            delete process.env.VECTOR_INDEX_NAME
+            const promise = retrieveRelevantChunks({queryText:"guarda fechada",topK:5})
+            await expect(promise).rejects.toMatchObject({
+                statusCode:500,
+                message:"Índice vetorial não configurado",
+            })
+            expect(embedTextMock).not.toHaveBeenCalled();
+            expect(aggregateSpy).not.toHaveBeenCalled();
+        })
+
+        it.each([
+            ["string vazia",""],
+            ["Apenas espaços"," "]
+        ])
+        ("lança AppError 500 quando VECTOR_INDEX_NAME é %s",async(_label,envValue)=>{
+        process.env.VECTOR_INDEX_NAME = envValue;
+        const promise = retrieveRelevantChunks({queryText:"guarda fechada",topK:5});
+        await expect(promise).rejects.toMatchObject({
+            statusCode:500,
+            message:"Índice vetorial não configurado"
+        });
+        expect(embedTextMock).not.toHaveBeenCalled();
+        expect(aggregateSpy).not.toHaveBeenCalled();
+        });
+    })
+
+
+    describe("retrieveRelevantChunks - validação das dimensões do vetor",()=>{
+        it.each([
+            ["vetor curto",Array(10).fill(0.01)],
+            ["vetor longo",Array(3072).fill(0.01)],
+            ["vetor vazio",[]],
+            ["não-array null",null],
+            ["não-array string","abc"],
+        ])("lança AppError 500 quando o vetor é %s",async(_label,vetorInvalido)=>{
+            embedTextMock.mockResolvedValueOnce({vector:vetorInvalido})
+
+            const promise = retrieveRelevantChunks({queryText:"guarda fechada",topK:5})
+
+            await expect(promise).rejects.toMatchObject({
+                statusCode:500,
+                message:"Vetor de consulta com dimensão inválida",
+            });
+            expect(embedTextMock).toHaveBeenCalledTimes(1);
+            expect(aggregateSpy).not.toHaveBeenCalled();
+        })
+    })
+    
