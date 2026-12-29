@@ -4,9 +4,9 @@ import Video from "../models/Videos.js";
 import { AppError } from "../utils/AppError.js";
 import { buildChatPrompt } from "../services/prompt.service.js";
 import { logLlmCall } from "../services/llmLogger.service.js";
+import { retrieveRelevantChunks } from "../services/retrieval.service.js";
 
 const MAX_MEMORY_MESSAGES = 40;
-
 
 
 async function getOrCreateMemory(userId) {
@@ -44,6 +44,28 @@ export async function chat(req, res) {
      }
     }
 
+  const ragEnabled = process.env.RAG_ENABLED === "true"; 
+  let retrievedDocs = []; 
+
+  if(ragEnabled){
+    try{
+    retrievedDocs = await retrieveRelevantChunks({
+      queryText:message,
+      videoId:videoId || undefined,
+      topK:5,
+    });
+    }catch(error){
+    console.warn(
+      JSON.stringify({
+        event:"rag_retrieval_failed",
+        message:"Falha no retrieval; seguindo sem trechos",
+        error:error.message,
+      }),
+    );
+    retrievedDocs = [];
+  }
+}
+
     const categoriaFinal = category || video?.category || "Geral";
     let memory = await getOrCreateMemory(userId);
     const priorHistory = memory.recentMessages.map(({role,content})=>({
@@ -56,8 +78,9 @@ export async function chat(req, res) {
       video,
       category:categoriaFinal,
       memorySummary:memory.summary,
-      recentHistory:priorHistory
-    })
+      recentHistory:priorHistory,
+      retrievedDocs,
+    });
 
     const startedAt = Date.now();
     let result;
