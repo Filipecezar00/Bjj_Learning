@@ -238,6 +238,12 @@ describe("Chat Controller", () => {
     const messages = askGroqMock.mock.calls[0][0]
     const hasRagBlock = messages.some(m=>m.content?.includes("TRECHOS DE TRANSCRIÇÃO"))
     expect(hasRagBlock).toBe(false);
+
+    const log = await LlmLog.findOne({userId});
+    expect(log.ragEnabled).toBe(true); 
+    expect(log.retrievedChunksCount).toBe(0)
+    expect(log.topScore).toBeNull();
+
   })
   it("RAG ligado e retrieval rejeita",async()=>{
     process.env.RAG_ENABLED = "true"
