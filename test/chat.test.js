@@ -174,6 +174,11 @@ describe("Chat Controller", () => {
     const messages = askGroqMock.mock.calls[0][0]
     const hasRagBlock = messages.some(m=>m.content?.includes("TRECHOS DE TRANSCRIÇÃO"))
     expect(hasRagBlock).toBe(false);
+
+    const log = LlmLog.findOne({userId}); 
+    expect(log.ragEnabled).toBe(false)
+    expect(log.retrievedChunksCount).toBe(0);
+    expect(log.topScore).toBeNull();
   });
 
   it("Injeta bloco RAG no prompt quando retrieval devolve chunks",async()=>{
@@ -215,7 +220,6 @@ describe("Chat Controller", () => {
     expect(log.ragEnabled).toBe(true);
     expect(log.retrievedChunksCount).toBe(1);
     expect(log.topScore).toBe(0.9);
-    
   })
 
 
