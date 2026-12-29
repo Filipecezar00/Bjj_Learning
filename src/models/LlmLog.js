@@ -12,6 +12,9 @@ const LlmLogSchema = new mongoose.Schema({
     hasVideo:{type:Boolean,default:false},
     success:{type:Boolean,default:true},
     errorMessage:String,
+    ragEnabled:{type:Boolean,default:false},
+    retrievedChunksCount:{type:Number,default:0},
+    topScore:{type:Number,default:null},
 },
 {timestamps:true},
 )
