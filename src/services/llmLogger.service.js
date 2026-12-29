@@ -9,7 +9,10 @@ export async function logLlmCall({
     responseChars = 0,
     hasVideo = false,
     success = true,
-    errorMessage = null
+    errorMessage = null,
+    ragEnabled = false,
+    retrievedChunksCount = 0,
+    topScore = null,
 }){
     const entry = {
         userId,
@@ -22,7 +25,10 @@ export async function logLlmCall({
         responseChars,
         hasVideo,
         success,
-        errorMessage
+        errorMessage,
+        ragEnabled,
+        retrievedChunksCount,
+        topScore
     }
 
     if(process.env.NODE_ENV !=="test"){
