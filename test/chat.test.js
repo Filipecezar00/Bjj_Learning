@@ -265,5 +265,9 @@ describe("Chat Controller", () => {
 
     expect(hasRagBlock).toBe(false)
 
+    const log = await LlmLog.findOne({userId}); 
+    expect(log.ragEnabled).toBe(true);
+    expect(log.retrievedChunksCount).toBe(0); 
+    expect(log.topScore).toBeNull();
   })
 });
