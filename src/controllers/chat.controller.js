@@ -85,6 +85,10 @@ export async function chat(req, res) {
     const startedAt = Date.now();
     let result;
 
+    const retrievedChunksCount = retrievedDocs.length;
+    const topScore = retrievedChunksCount > 0 ? (retrievedDocs[0]?.score ?? null) : null
+
+
     try{
       result = await askGroq(messages);
     }catch(err){
@@ -96,6 +100,9 @@ export async function chat(req, res) {
         hasVideo:Boolean(video),
         success:false,
         errorMessage:err.message,
+        ragEnabled,
+        retrievedChunksCount,
+        topScore,
       });
       throw err
     }
@@ -108,7 +115,10 @@ export async function chat(req, res) {
       messageChars:message.length,
       responseChars:result.content.length,
       hasVideo:Boolean(video),
-      success:true
+      success:true,
+      ragEnabled,
+      retrievedChunksCount,
+      topScore
     });
 
     memory.recentMessages.push({
