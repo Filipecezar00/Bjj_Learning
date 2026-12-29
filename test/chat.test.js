@@ -175,7 +175,7 @@ describe("Chat Controller", () => {
     const hasRagBlock = messages.some(m=>m.content?.includes("TRECHOS DE TRANSCRIÇÃO"))
     expect(hasRagBlock).toBe(false);
 
-    const log = LlmLog.findOne({userId}); 
+    const log = await LlmLog.findOne({userId}); 
     expect(log.ragEnabled).toBe(false)
     expect(log.retrievedChunksCount).toBe(0);
     expect(log.topScore).toBeNull();
