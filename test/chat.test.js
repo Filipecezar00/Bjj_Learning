@@ -210,6 +210,12 @@ describe("Chat Controller", () => {
   
     expect(ragMessages).toBeDefined();
     expect(ragMessages.content).toContain("passagem toureando");
+
+    const log = await LlmLog.findOne({userId});
+    expect(log.ragEnabled).toBe(true);
+    expect(log.retrievedChunksCount).toBe(1);
+    expect(log.topScore).toBe(0.9);
+    
   })
 
 
