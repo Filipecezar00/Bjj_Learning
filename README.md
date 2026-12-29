@@ -28,3 +28,13 @@ Railway
 Dentro desse Projeto o usuário com login comum pode acessar videos organizados por categorias do seu interesse, tirar dúvidas com o chatbot treinador e favoritar videos do seu interesse. O usuário admin pode adicionar videos por categorias especificas e deletar videos por categorias especificas. 
 
 Link para acesso do Projeto: https://bjj-learning.vercel.app
+
+## Deploy
+
+- Frontend: https://bjj-learning.vercel.app
+- Backend: https://bjj-learning-backend.vercel.app
+
+O frontend usa `https://bjj-learning-backend.vercel.app` como URL padrão da API.
+Se configurar a variável `VITE_API_URL` no projeto do frontend na Vercel, use
+apenas a URL base do backend (sem `/api`), pois o frontend acrescenta esse
+caminho automaticamente.

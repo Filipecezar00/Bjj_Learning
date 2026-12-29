@@ -1,6 +1,6 @@
 import axios from "axios"
 
-const rawBaseUrl = import.meta.env.VITE_API_URL || "https://bjj-learning.onrender.com";
+const rawBaseUrl = import.meta.env.VITE_API_URL || "https://bjj-learning-backend.vercel.app";
 const API_URL = `${rawBaseUrl.replace(/\/+$/,"")}/api`;
 
 const api = axios.create({
