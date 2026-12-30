@@ -1,3 +1,6 @@
+import ReactMarkdown from "react-markdown"
+import remarkGfm from "remark-gfm";
+
 export default function ChatMessage({ type, text }) {
   const isUser = type === "user";
 
@@ -6,7 +9,9 @@ export default function ChatMessage({ type, text }) {
       <span className="chat-message-author">
         {isUser ? "Você" : "Treinador IA"}
       </span>
-      <p className="chat-message-text">{text}</p>
+      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+        {text}
+      </ReactMarkdown>
     </div>
   );
 }
