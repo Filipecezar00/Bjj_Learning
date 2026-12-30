@@ -29,6 +29,20 @@ Dentro desse Projeto o usuário com login comum pode acessar videos organizados 
 
 Link para acesso do Projeto: https://bjj-learning.vercel.app
 
+## Desenvolvimento local
+
+1. Configure o `.env` na raiz a partir de `.env.example`. Use um MongoDB local
+   ou configure `MONGO_URL` com uma URI válida do MongoDB Atlas; preencha também
+   as chaves necessárias para autenticação.
+2. Em um terminal, inicie o backend na raiz do projeto:
+   `npm run dev`
+3. Em outro terminal, inicie o frontend:
+   `npm --prefix frontend run dev`
+
+No modo de desenvolvimento, o frontend envia as chamadas para `/api` e o proxy
+do Vite as encaminha a `http://localhost:3000`. Assim, não é preciso liberar
+`localhost` no CORS do backend hospedado.
+
 ## Deploy
 
 - Frontend: https://bjj-learning.vercel.app
