@@ -68,7 +68,8 @@ export async function chat(req, res) {
 
     const categoriaFinal = category || video?.category || "Geral";
     let memory = await getOrCreateMemory(userId);
-    const priorHistory = memory.recentMessages.map(({role,content})=>({
+    const priorHistory = memory.recentMessages.filter((msg)=>!msg.category || msg.category === categoriaFinal)
+    .map(({role,content})=>({
       role,
       content,
     }));    
