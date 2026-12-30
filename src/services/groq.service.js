@@ -5,7 +5,7 @@ let groqClient = null;
 
 const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const TEMPERATURE = Number(process.env.GROQ_TEMPERATURE ?? 0.3);
-const MAX_TOKENS = Number(process.env.GROQ_MAX_TOKENS ?? 1024);
+const MAX_TOKENS = Number(process.env.GROQ_MAX_TOKENS ?? 450);
 
 export async function askGroq(messages){
     if(!process.env.GROQ_API_KEY){
