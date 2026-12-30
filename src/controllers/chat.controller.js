@@ -74,10 +74,18 @@ export async function chat(req, res) {
       content,
     }));    
 
+
+    console.log(JSON.stringify({
+      event:"prompt_debug",
+      categoriaFinal,
+      historyTotal:memory.recentMessages.length,
+      historyFiltered:priorHistory.length,
+      historyChars: priorHistory.reduce((sum,m)=>sum+m.content.length,0),
+    }))
+
     const {messages} = buildChatPrompt({
       userMessage:message,
       video,
-      category:categoriaFinal,
       memorySummary:memory.summary,
       recentHistory:priorHistory,
       retrievedDocs,

@@ -50,9 +50,9 @@ export function buildRagBlock(retrievedDocs){
     return linhas.join("\n");
 }
 
-function buildContextBlock({video,category}){
+function buildContextBlock({video}){
     const lines = [];
-    const cat = category || video?.category || "Geral";
+    const cat = video?.category || "Geral";
     lines.push(`Categorias da sessão: ${cat}`);
 
     if(video){
@@ -70,13 +70,12 @@ function buildContextBlock({video,category}){
 export function buildChatPrompt({
     userMessage,
     video=null,
-    category=null,
     memorySummary = "",
     recentHistory = [],
     maxHistoryMessages = 10,
     retrievedDocs = []
 }){
-    const contextBlock = buildContextBlock({video,category});
+    const contextBlock = buildContextBlock({video});
     const summaryLine = memorySummary ? `Resumo da conversa até agora: ${memorySummary}` : "Sem resumo da conversa até agora"
     const trimmedHistory = recentHistory.slice(-maxHistoryMessages)
     const ragBlock = buildRagBlock(retrievedDocs); 
