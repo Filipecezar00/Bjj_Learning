@@ -79,7 +79,7 @@ export function buildChatPrompt({
     let totalChars = 0; 
     const trimmedHistory = []; 
 
-    for(let i = recentHistory.length - 1; i>=0; i--){
+    for(let i = recentHistory.length - 1; i>=0 && trimmedHistory.length < maxHistoryMessages; i--){
         const m = recentHistory[i]; 
         if(totalChars + m.content.length > MAX_HISTORY_CHARS) break; 
 
