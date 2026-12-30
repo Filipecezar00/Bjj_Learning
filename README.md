@@ -38,3 +38,8 @@ O frontend usa `https://bjj-learning-backend.vercel.app` como URL padrão da API
 Se configurar a variável `VITE_API_URL` no projeto do frontend na Vercel, use
 apenas a URL base do backend (sem `/api`), pois o frontend acrescenta esse
 caminho automaticamente.
+
+No projeto do backend na Vercel, configure `MONGO_URL` com a string de conexão
+do MongoDB e confirme que as regras de acesso à rede do banco permitem conexões
+da hospedagem. Cadastre a variável nos ambientes de produção e preview
+necessários e faça um novo deploy após alterá-la.

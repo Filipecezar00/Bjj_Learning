@@ -7,6 +7,7 @@ import chatRoutes from "./routes/chat.routes.js";
 import videoRoutes from "./routes/video.routes.js"
 import userRoutes from "./routes/user.routes.js"
 import {errorMiddleware} from "./middlewares/error.middleware.js";
+import {connectToDatabase} from "./config/database.js";
 
 const app = express();
 
@@ -30,18 +31,22 @@ const limiter = rateLimit(
 
 app.use(limiter);
 
-
-app.use("/api/users",userRoutes);
-app.use("/api/chat", chatRoutes);
-app.use("/api/auth",authRoutes);
-app.use("/api/videos",videoRoutes)
-
 app.get("/api/health",(req,res)=>{
     res.status(200).json({
         status:"ok",
         timestamp: new Date().toISOString(),
     })
 })
+
+app.use(async (req, res, next) => {
+    await connectToDatabase();
+    next();
+});
+
+app.use("/api/users",userRoutes);
+app.use("/api/chat", chatRoutes);
+app.use("/api/auth",authRoutes);
+app.use("/api/videos",videoRoutes)
 
 app.use(errorMiddleware);
 
