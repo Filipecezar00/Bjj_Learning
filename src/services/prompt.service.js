@@ -72,12 +72,24 @@ export function buildChatPrompt({
     video=null,
     memorySummary = "",
     recentHistory = [],
-    maxHistoryMessages = 10,
+    maxHistoryMessages = 4,
     retrievedDocs = []
 }){
+    const MAX_HISTORY_CHARS = 2000;
+    let totalChars = 0; 
+    const trimmedHistory = []; 
+
+    for(let i = recentHistory.length - 1; i>=0; i--){
+        const m = recentHistory[i]; 
+        if(totalChars + m.content.length > MAX_HISTORY_CHARS) break; 
+
+        trimmedHistory.unshift({role:m.role,content:m.content}); 
+        totalChars+=m.content.length; 
+    }
+
+
     const contextBlock = buildContextBlock({video});
     const summaryLine = memorySummary ? `Resumo da conversa até agora: ${memorySummary}` : "Sem resumo da conversa até agora"
-    const trimmedHistory = recentHistory.slice(-maxHistoryMessages)
     const ragBlock = buildRagBlock(retrievedDocs); 
 
     const messages = [
