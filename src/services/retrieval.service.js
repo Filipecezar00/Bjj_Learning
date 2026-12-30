@@ -63,6 +63,9 @@ const pipeline = [
 ]
 try{
     const resultado = await VideoChunk.aggregate(pipeline);
+    const MIN_SCORE = Number(process.env.RAG_MIN_SCORE ?? 0.65); 
+    const relevantes = resultado.filter((doc)=>(doc.score ?? 0)>=MIN_SCORE); 
+
     console.log(JSON.stringify({
         event:"vector_search",
         videoId:videoId ?? null,
@@ -72,7 +75,7 @@ try{
         latencyMs:Date.now() - startedAt,
         success:true
     }));
-    return resultado
+    return relevantes;
 }catch(error){
     if(error instanceof AppError) throw error;
     console.error("Erro ao realizar busca vetorial:",error);
