@@ -25,25 +25,33 @@ export const adicionarAoHistorico = async (req, res) => {
     const { videoId } = req.params;
     const userId = req.user.id || req.user._id;
 
-    const usuarioId = await User.findById(userId);
+    const usuario = await User.findByIdAndUpdate(
+      userId,
+      {
+        $pull:{history:videoId}, 
+      },
+      {new : true},
+    );
 
-    if (!usuarioId) {
+    if (!usuario) {
         throw new AppError("Usuário não encontrado",404);
     }
 
-    usuarioId.history = usuarioId.history.filter(
-      (id) => String(id) !== String(videoId),
+    await User.findByIdAndUpdate(
+      userId,
+      {
+        $push:{
+          history:{
+            $each:[videoId],
+            $position:0,
+            $slice:20
+          },
+        },
+      },
+      {new: true}
     );
 
-    usuarioId.history.unshift(videoId);
-
-    if (usuarioId.history.length > 20) {
-      usuarioId.history.pop();
-    }
-
-    await usuarioId.save();
-
-   return res.status(200).json({message:"Histórico salvo com sucesso"});
+    return res.status(200).json({message:"Histórico salvo com sucesso"}); 
 };
 
 export async function toggleFavorite(req, res) {
