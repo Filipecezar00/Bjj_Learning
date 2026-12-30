@@ -68,7 +68,13 @@ export async function chat(req, res) {
 
     const categoriaFinal = category || video?.category || "Geral";
     let memory = await getOrCreateMemory(userId);
-    const priorHistory = memory.recentMessages.filter((msg)=>!msg.category || msg.category === categoriaFinal)
+    const priorHistory = memory.recentMessages.filter((msg)=>{
+    if(videoId){
+      if(msg.videoId) return String(msg.videoId) === String(videoId);
+      return msg.category === categoriaFinal
+     }
+    return msg.category === categoriaFinal
+    })
     .map(({role,content})=>({
       role,
       content,
@@ -134,12 +140,14 @@ export async function chat(req, res) {
       role:"user",
       content:message,
       category:categoriaFinal,
+      videoId: videoId || null
     });
 
     memory.recentMessages.push({
       role:"assistant",
       content:result.content,
-      category:categoriaFinal
+      category:categoriaFinal,
+      videoId: videoId || null
     })
 
     if(memory.recentMessages.length > MAX_MEMORY_MESSAGES){

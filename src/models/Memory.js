@@ -20,6 +20,12 @@ const MemorySchema = new mongoose.Schema(
         createdAt: { type: Date, default: Date.now },
       },
     ],
+    videoId:{
+      type:mongoose.Schema.Types.ObjectId,
+      ref:"Video",
+      required:true,
+      index:true,
+    }
   },
   { timestamps: true },
 );
