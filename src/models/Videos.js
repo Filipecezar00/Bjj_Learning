@@ -8,6 +8,11 @@ const VideoSchema = new mongoose.Schema({
   summary:{type:String},
   applyTips:{type:String},
   description: { type: String },
+  transcriptStatus:{
+  type:String,
+  default:"pending",
+  enum:["pending","ready","unavailable","failed"]
+}
 },
 {timestamps:true}
 );
