@@ -48,7 +48,7 @@ export const adicionarAoHistorico = async (req, res) => {
           },
         },
       },
-      {new: true}
+      {returnDocument:"after"}
     );
 
     return res.status(200).json({message:"Histórico salvo com sucesso"}); 
