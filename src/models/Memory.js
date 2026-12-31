@@ -17,15 +17,15 @@ const MemorySchema = new mongoose.Schema(
         role: String,
         content: String,
         category: String,
+        videoId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Video",
+        default:null,
+       },
         createdAt: { type: Date, default: Date.now },
       },
     ],
-    videoId:{
-      type:mongoose.Schema.Types.ObjectId,
-      ref:"Video",
-      required:true,
-      index:true,
-    }
+    
   },
   { timestamps: true },
 );
