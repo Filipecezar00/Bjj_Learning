@@ -50,7 +50,7 @@ export function buildRagBlock(retrievedDocs){
     return linhas.join("\n");
 }
 
-function buildContextBlock({video}){
+function buildContextBlock({video,hasTranscript=false}){
     const lines = [];
     const cat = video?.category || "Geral";
     lines.push(`Categorias da sessão: ${cat}`);
@@ -61,8 +61,16 @@ function buildContextBlock({video}){
         if(video.level) lines.push(`- Nível: ${video.level}`);
         if(video.summary) lines.push(`- Resumo técnico: ${video.summary}`);
         if(video.applyTips) lines.push(`- Dicas de aplicação: ${video.applyTips}`);
+        if(!hasTranscript){
+        lines.push(
+        "Observação: a transcrição deste vídeo não foi indexada ou não está disponível. " +
+        "Se o aluno perguntar detalhes técnicos de 'como fazer' ou 'o que é ensinado no vídeo', " +
+        "responda com base no título/resumo acima e avise que não tem acesso aos detalhes da transcrição. " +
+        "Não invente timestamps, nomes de técnicas ou passos que não estejam no contexto."
+      );
+        }
     }else{
-        lines.push("Observação: a transcrição deste video não foi indexada ou não está disponível. Se o aluno perguntar detalhes técnicos de 'como fazer' ou o 'o que é ensinado no vídeo', responda com base no titulo/resumo acima e avise que não tem acesso aos detalhes da transcrição daquele determinado video, Não invente timestamps, nomes de técnicas ou passos que não estejam no contexto.")
+        lines.push("Nenhum vídeo específico em aberto. Responda com base em conhecimento geral de jiu-jitsu."); 
     }
     return lines.join("\n");
 }
@@ -75,6 +83,8 @@ export function buildChatPrompt({
     maxHistoryMessages = 4,
     retrievedDocs = []
 }){
+
+    const hasTranscript = retrievedDocs.length > 0; 
     const MAX_HISTORY_CHARS = 2000;
     let totalChars = 0; 
     const trimmedHistory = []; 
@@ -88,7 +98,7 @@ export function buildChatPrompt({
     }
 
 
-    const contextBlock = buildContextBlock({video});
+    const contextBlock = buildContextBlock({video,hasTranscript});
     const summaryLine = memorySummary ? `Resumo da conversa até agora: ${memorySummary}` : "Sem resumo da conversa até agora"
     const ragBlock = buildRagBlock(retrievedDocs); 
 
