@@ -12,7 +12,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"src/**/*.js\" \"test/**/*.js\"",
-    "ingest":"node src/seeds/ingestTranscript.js"
+    "ingest":"node src/seeds/ingestTranscript.js", 
+    "ingest:all":"node src/seeds/ingestAll.js"
   },
   "repository": {
     "type": "git",
