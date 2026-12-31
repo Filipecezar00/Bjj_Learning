@@ -6,7 +6,8 @@ import { fetchTranscript } from "../services/transcript.service.js";
 import {chunkTranscript} from "../utils/chunker.js"
 import { embedBatch } from "../services/embedding.service.js"
 import VideoChunkSchema from "../models/VideoChunk.js"
-import { ObjectId } from "mongodb";
+import {fileURLToPath} from "node:url"; 
+import path from "node:path"; 
 
 const regex = /^[0-9a-fA-F]{24}$/
 
@@ -54,7 +55,7 @@ startTime:chunk.startTime,
 endTime:chunk.endTime,
 embedding:vectors[i],
 source:"youtube_transcript"
-}));embedBatch.videochunks.countDocuments({ videoId: ObjectId("69c3e0ed50420d9534dc8abf") })
+}));
 
 await VideoChunkSchema.deleteMany({videoId})
 await VideoChunkSchema.insertMany(docs)
@@ -68,8 +69,9 @@ return {
     "success":true
  }
 }
-const cliVideoId = process.argv[2];
-if(cliVideoId){
+const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if(isMain){
+    const cliVideoId = process.argv[2];
     const startedAt = Date.now(); 
     try{
         if(!process.env.MONGO_URL){
