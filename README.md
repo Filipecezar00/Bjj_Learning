@@ -394,6 +394,6 @@ npm run ingest:all -- --force
 **Filipe Cezar**
 
 * GitHub: [@Filipecezar00](https://github.com/Filipecezar00)
-* LinkedIn: [Filipe Cezar](https://www.linkedin.com/in/filipe-cezar-746954349/)
+* LinkedIn: [Filipe Cezar](https://www.linkedin.com/in/filipe-fonseca-746954349/)
 * Repositório do projeto: [Filipecezar00/bjj_learning](https://github.com/Filipecezar00/bjj_learning)
 
