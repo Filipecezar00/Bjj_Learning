@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import CategoryCard from "../components/CategoryCard";
 import VideoPage from "./VideoPage";
 import Layout from "../components/Layout";
-import { useNavigate } from "react-router-dom";
 import api from "../services/api.js";
 import toast from "react-hot-toast";
 import { getThumbnailUrl } from "../utils/youtube.js";
@@ -37,7 +36,6 @@ function getLevelClass(level = "") {
 }
 
 export function Home() {
-  const navigate = useNavigate();
 
   const storedUser = localStorage.getItem("user");
   const user = storedUser ? JSON.parse(storedUser) : null;

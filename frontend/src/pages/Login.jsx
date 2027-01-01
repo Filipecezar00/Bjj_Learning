@@ -128,7 +128,7 @@ export function Login() {
           </div>
 
           <ul className="auth-pillars">
-            {VALUE_PILLARS.map(({ icon: Icon, title, description }) => (
+            {VALUE_PILLARS.map(({title, description }) => (
               <li key={title} className="auth-pillar">
                 <div className="auth-pillar-icon" aria-hidden="true">
                   <Icon size={18} />
