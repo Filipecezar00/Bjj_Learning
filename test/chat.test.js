@@ -48,7 +48,7 @@ afterEach(async () => {
   askGroqMock.mockReset(); 
   askGroqMock.mockResolvedValue({
     content:"Resposta mockada da IA",
-    model:"llama-3.1-8b-instant",
+    model:process.env.GROQ_MODEL || "openai/gpt-oss-20b",
     usage:{promptTokens:10,completionTokens:20,totalTokens:30}
   })
 });
