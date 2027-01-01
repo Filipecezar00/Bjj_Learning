@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-const VideoChunkSchema = new mongoose.Schema(
+const VideoChunk = new mongoose.Schema(
     {
         videoId:{
             type:mongoose.Schema.Types.ObjectId,
@@ -35,5 +35,5 @@ const VideoChunkSchema = new mongoose.Schema(
     },
     {timestaps:true}
 );
-VideoChunkSchema.index({videoId:1,chunkIndex:1},{unique:true});
-export default mongoose.model("VideoChunk",VideoChunkSchema);
+VideoChunk.index({videoId:1,chunkIndex:1},{unique:true});
+export default mongoose.model("VideoChunk",VideoChunk);

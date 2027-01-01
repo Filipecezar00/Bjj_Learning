@@ -5,7 +5,7 @@ import Video from "../models/Videos.js";
 import { fetchTranscript } from "../services/transcript.service.js";
 import {chunkTranscript} from "../utils/chunker.js"
 import { embedBatch } from "../services/embedding.service.js"
-import VideoChunkSchema from "../models/VideoChunk.js"
+import VideoChunk from "../models/VideoChunk.js"
 import {fileURLToPath} from "node:url"; 
 import path from "node:path"; 
 
@@ -22,20 +22,22 @@ export async function ingestTranscript(rawVideoId){
 const startedAt = Date.now(); 
 const videoId = validarVideoId(rawVideoId);
 const video = await Video.findById(videoId).lean()
-
 if(!video){
     throw new AppError("Vídeo não encontrado",404);
 }
-if(!video.url){
-    throw new AppError("Video sem URL de origem",422);
-}
 
+try{
+if(!video.url){
+    throw new AppError("Vídeo não possui url",422);
+}
 const segments = await fetchTranscript(video.url) 
+
 if(!Array.isArray(segments) || segments.length === 0){
-    throw new AppError("Transcrição não realizada",500);
+    throw new AppError("Transcrição não realizada",422);
 }
 
 const chunks = chunkTranscript(segments,{maxChars:700,overlapChars:140});
+
 if(chunks.length === 0 ){
     throw new AppError("Nenhum chunk gerado a partir da transcrição",422);
 }
@@ -57,8 +59,10 @@ embedding:vectors[i],
 source:"youtube_transcript"
 }));
 
-await VideoChunkSchema.deleteMany({videoId})
-await VideoChunkSchema.insertMany(docs)
+await VideoChunk.deleteMany({videoId})
+await VideoChunk.insertMany(docs)
+
+await Video.findByIdAndUpdate(videoId,{transcriptStatus:"ready"}); 
 
 return {
     "event":"ingest_transcript",
@@ -68,11 +72,22 @@ return {
     "durationMs":Date.now() - startedAt,
     "success":true
  }
+
+
+}catch(error){
+    if(error.statusCode === 422){
+        await Video.findByIdAndUpdate(videoId,{transcriptStatus:"unavailable"});
+    }else{
+        await Video.findByIdAndUpdate(videoId,{transcriptStatus:"failed"});
+    }
+    throw error
 }
+}
+
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if(isMain){
     const cliVideoId = process.argv[2];
-    const startedAt = Date.now(); 
     try{
         if(!process.env.MONGO_URL){
             throw new AppError("MONGO_URL não configurada",500);
@@ -80,7 +95,7 @@ if(isMain){
         validarVideoId(cliVideoId);
         await mongoose.connect(process.env.MONGO_URL);
         const summary = await ingestTranscript(cliVideoId);
-        console.log(JSON.stringify({...summary,durationMs:Date.now() - startedAt}));
+        console.log(JSON.stringify({...summary}));
     }catch(err){
         console.error(
             JSON.stringify({
