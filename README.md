@@ -43,6 +43,28 @@ No modo de desenvolvimento, o frontend envia as chamadas para `/api` e o proxy
 do Vite as encaminha a `http://localhost:3000`. Assim, não é preciso liberar
 `localhost` no CORS do backend hospedado.
 
+## Monitor de disponibilidade da IA
+
+O workflow `.github/workflows/ai-availability.yml` verifica Groq e Gemini a cada
+hora. Ele envia um e-mail ao detectar uma indisponibilidade e outro quando os
+provedores se recuperam; falhas contínuas não geram e-mails repetidos. O estado
+do incidente é mantido pelo cache do GitHub Actions entre verificações.
+
+Para habilitar o monitor, configure estes **Repository secrets** em
+**Settings → Secrets and variables → Actions**:
+
+- `GROQ_API_KEY` e `GEMINI_API_KEY`
+- `AI_ALERT_TO` — endereço que receberá os alertas
+- `AI_ALERT_SMTP_HOST`, `AI_ALERT_SMTP_PORT`, `AI_ALERT_SMTP_USER` e
+  `AI_ALERT_SMTP_PASS` — credenciais de um SMTP de produção
+- `AI_ALERT_SMTP_SECURE` — opcional; `true` ou `false`. Se omitido, a conexão
+  segura é habilitada automaticamente para a porta 465
+- `AI_ALERT_FROM` — opcional; endereço/nome do remetente
+
+Opcionalmente, configure `GROQ_MODEL` e `EMBEDDING_MODEL` em **Repository
+variables** para testar modelos diferentes dos padrões usados pelo monitor.
+O Mailtrap sandbox configurado para desenvolvimento não entrega alertas reais.
+
 ## Deploy
 
 - Frontend: https://bjj-learning.vercel.app
