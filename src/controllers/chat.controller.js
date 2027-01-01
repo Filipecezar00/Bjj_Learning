@@ -109,7 +109,7 @@ export async function chat(req, res) {
     }catch(err){
       await logLlmCall({
         userId,
-        model:process.env.GROQ_MODEL || "llama-3.1-8b-instant",
+        model:process.env.GROQ_MODEL || "openai/gpt-oss-20b",
         latencyMs:Date.now()-startedAt,
         messageChars:message.length,
         hasVideo:Boolean(video),

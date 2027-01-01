@@ -3,7 +3,7 @@ import { AppError } from "../utils/AppError.js";
 
 let groqClient = null;
 
-const MODEL = process.env.GROQ_MODEL || "llama-3.1-8b-instant";
+const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
 const TEMPERATURE = Number(process.env.GROQ_TEMPERATURE ?? 0.3);
 const MAX_TOKENS = Number(process.env.GROQ_MAX_TOKENS ?? 450);
 

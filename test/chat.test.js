@@ -3,7 +3,7 @@ import { AppError } from "../src/utils/AppError.js";
 
 const askGroqMock = jest.fn().mockResolvedValue({
   content:"Resposta mockada da IA",
-  model:"llama-3.1-8b-instant",
+  model:process.env.GROQ_MODEL || "openai/gpt-oss-20b",
   usage:{promptTokens:10,completionTokens:20,totalTokens:30},
 })
 
@@ -143,7 +143,7 @@ describe("Chat Controller", () => {
     const logs = await LlmLog.find({userId});
     expect(logs.length).toBe(1);
     expect(logs[0].success).toBe(true);
-    expect(logs[0].model).toBe("llama-3.1-8b-instant");
+    expect(logs[0].model).toBe("openai/gpt-oss-20b");
     expect(logs[0].latencyMs).toBeGreaterThanOrEqual(0);
   });
   it("Deve registrar falha no LlmLog quando a IA falhar",async()=>{
