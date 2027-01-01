@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { createElement, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   Bookmark,
@@ -128,10 +128,10 @@ export function Login() {
           </div>
 
           <ul className="auth-pillars">
-            {VALUE_PILLARS.map(({title, description }) => (
+            {VALUE_PILLARS.map(({ icon, title, description }) => (
               <li key={title} className="auth-pillar">
                 <div className="auth-pillar-icon" aria-hidden="true">
-                  <Icon size={18} />
+                  {createElement(icon, { size: 18 })}
                 </div>
                 <div>
                   <strong>{title}</strong>
